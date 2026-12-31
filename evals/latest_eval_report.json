@@ -1,7 +1,7 @@
 {
   "mode": "offline",
-  "total_cases": 20,
-  "passed_cases": 20,
+  "total_cases": 26,
+  "passed_cases": 26,
   "pass_rate_pct": 100.0,
   "category_breakdown": {
     "single_filter": {
@@ -19,16 +19,20 @@
     "reject_and_undo": {
       "passed": 4,
       "total": 4
+    },
+    "typology_sunlight_score": {
+      "passed": 6,
+      "total": 6
     }
   },
-  "avg_latency_ms": 0.07,
+  "avg_latency_ms": 0.13,
   "details": [
     {
       "id": "E01",
       "category": "single_filter",
       "prompt": "筛选所有商业用地地块并高亮",
       "passed": true,
-      "latency_ms": 0.06,
+      "latency_ms": 0.13,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "filter_parcels"
@@ -44,7 +48,7 @@
       "category": "single_filter",
       "prompt": "找出面积大于 9000㎡ 的科研办公地块",
       "passed": true,
-      "latency_ms": 0.03,
+      "latency_ms": 0.08,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "filter_parcels"
@@ -61,7 +65,7 @@
       "category": "single_filter",
       "prompt": "列出容积率上限大于 3.0 的地块",
       "passed": true,
-      "latency_ms": 0.03,
+      "latency_ms": 0.08,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "filter_parcels"
@@ -77,7 +81,7 @@
       "category": "single_filter",
       "prompt": "查找 1万平方米 以上的住宅用地",
       "passed": true,
-      "latency_ms": 0.03,
+      "latency_ms": 0.06,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "filter_parcels"
@@ -94,7 +98,7 @@
       "category": "single_filter",
       "prompt": "隐藏现状建筑图层",
       "passed": true,
-      "latency_ms": 0.6,
+      "latency_ms": 1.15,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "toggle_layer"
@@ -111,7 +115,7 @@
       "category": "single_filter",
       "prompt": "把规划地块图层透明度调到 60%",
       "passed": true,
-      "latency_ms": 0.05,
+      "latency_ms": 0.08,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "toggle_layer"
@@ -129,7 +133,7 @@
       "category": "buffer_smart_default",
       "prompt": "找地铁附近 500 米内的商业地块",
       "passed": true,
-      "latency_ms": 0.06,
+      "latency_ms": 0.08,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "buffer_query"
@@ -147,7 +151,7 @@
       "category": "buffer_smart_default",
       "prompt": "帮我找地铁附近的商住混合地块",
       "passed": true,
-      "latency_ms": 0.05,
+      "latency_ms": 0.08,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "buffer_query"
@@ -165,7 +169,7 @@
       "category": "buffer_smart_default",
       "prompt": "筛选漕河泾开发区 800 米内面积大于 8000㎡ 的科研办公地块",
       "passed": true,
-      "latency_ms": 0.04,
+      "latency_ms": 0.08,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "buffer_query"
@@ -185,7 +189,7 @@
       "category": "buffer_smart_default",
       "prompt": "查找公园周边 300 米内的住宅地块",
       "passed": true,
-      "latency_ms": 0.04,
+      "latency_ms": 0.1,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "buffer_query"
@@ -203,7 +207,7 @@
       "category": "buffer_smart_default",
       "prompt": "查找地铁 1公里 内的所有地块",
       "passed": true,
-      "latency_ms": 0.03,
+      "latency_ms": 0.06,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "buffer_query"
@@ -220,7 +224,7 @@
       "category": "massing_compliance",
       "prompt": "给 CHJ-02 生成容积率 1.5 和 2.8 的建筑体块对比方案",
       "passed": true,
-      "latency_ms": 0.29,
+      "latency_ms": 0.32,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "generate_massing"
@@ -228,6 +232,9 @@
       "actual_args": {
         "far_a": 1.5,
         "far_b": 2.8,
+        "typology_a": "courtyard",
+        "typology_b": "podium_tower",
+        "setback_m": 8,
         "active_scheme": "B",
         "parcel_id": "CHJ-02"
       },
@@ -239,7 +246,7 @@
       "category": "massing_compliance",
       "prompt": "给 CHJ-06 生成容积率 1.6 和 3.5 的体块方案并检查控高合规",
       "passed": true,
-      "latency_ms": 0.04,
+      "latency_ms": 0.06,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "generate_massing"
@@ -247,6 +254,9 @@
       "actual_args": {
         "far_a": 1.6,
         "far_b": 3.5,
+        "typology_a": "courtyard",
+        "typology_b": "podium_tower",
+        "setback_m": 8,
         "active_scheme": "B",
         "parcel_id": "CHJ-06"
       },
@@ -258,7 +268,7 @@
       "category": "massing_compliance",
       "prompt": "给当前地块生成低密和高密对比方案",
       "passed": true,
-      "latency_ms": 0.03,
+      "latency_ms": 0.05,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "generate_massing"
@@ -266,6 +276,9 @@
       "actual_args": {
         "far_a": 1.5,
         "far_b": 2.8,
+        "typology_a": "courtyard",
+        "typology_b": "podium_tower",
+        "setback_m": 8,
         "active_scheme": "B",
         "parcel_id": "CHJ-01"
       },
@@ -277,7 +290,7 @@
       "category": "massing_compliance",
       "prompt": "先筛选地铁附近 500 米内的商业地块，再给 CHJ-13 生成 2.0 和 3.6 的体块对比方案",
       "passed": true,
-      "latency_ms": 0.05,
+      "latency_ms": 0.08,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "buffer_query",
@@ -289,6 +302,9 @@
         "land_use": "商业",
         "far_a": 2.6,
         "far_b": 3.6,
+        "typology_a": "courtyard",
+        "typology_b": "podium_tower",
+        "setback_m": 8,
         "active_scheme": "B",
         "parcel_id": "CHJ-13"
       },
@@ -300,7 +316,7 @@
       "category": "massing_compliance",
       "prompt": "导出当前地块与方案对比分析简报",
       "passed": true,
-      "latency_ms": 0.01,
+      "latency_ms": 0.02,
       "actual_status": "EXECUTE",
       "actual_tools": [
         "export_brief"
@@ -358,6 +374,120 @@
         "undo_action"
       ],
       "actual_args": {},
+      "override_chip_count": 0,
+      "rejected_reason": null
+    },
+    {
+      "id": "E21",
+      "category": "typology_sunlight_score",
+      "prompt": "给 CHJ-02 生成围合庭院和裙房双塔对比方案，容积率 1.6 和 3.0",
+      "passed": true,
+      "latency_ms": 0.05,
+      "actual_status": "EXECUTE",
+      "actual_tools": [
+        "generate_massing"
+      ],
+      "actual_args": {
+        "far_a": 1.6,
+        "far_b": 3.0,
+        "typology_a": "courtyard",
+        "typology_b": "podium_tower",
+        "setback_m": 8,
+        "active_scheme": "B",
+        "parcel_id": "CHJ-02"
+      },
+      "override_chip_count": 0,
+      "rejected_reason": null
+    },
+    {
+      "id": "E22",
+      "category": "typology_sunlight_score",
+      "prompt": "给 CHJ-06 生成行列板楼和周边街区体块方案，容积率 1.5 和 2.2",
+      "passed": true,
+      "latency_ms": 0.05,
+      "actual_status": "EXECUTE",
+      "actual_tools": [
+        "generate_massing"
+      ],
+      "actual_args": {
+        "far_a": 1.5,
+        "far_b": 2.2,
+        "typology_a": "slab_rows",
+        "typology_b": "perimeter_block",
+        "setback_m": 8,
+        "active_scheme": "B",
+        "parcel_id": "CHJ-06"
+      },
+      "override_chip_count": 0,
+      "rejected_reason": null
+    },
+    {
+      "id": "E23",
+      "category": "typology_sunlight_score",
+      "prompt": "模拟冬至下午 3 点的日照阴影",
+      "passed": true,
+      "latency_ms": 0.5,
+      "actual_status": "EXECUTE",
+      "actual_tools": [
+        "simulate_sunlight"
+      ],
+      "actual_args": {
+        "hour": 15.0,
+        "season": "winter",
+        "show_shadows": true
+      },
+      "override_chip_count": 0,
+      "rejected_reason": null
+    },
+    {
+      "id": "E24",
+      "category": "typology_sunlight_score",
+      "prompt": "模拟夏至上午 10 点日照采光",
+      "passed": true,
+      "latency_ms": 0.04,
+      "actual_status": "EXECUTE",
+      "actual_tools": [
+        "simulate_sunlight"
+      ],
+      "actual_args": {
+        "hour": 10.0,
+        "season": "summer",
+        "show_shadows": true
+      },
+      "override_chip_count": 0,
+      "rejected_reason": null
+    },
+    {
+      "id": "E25",
+      "category": "typology_sunlight_score",
+      "prompt": "帮我模拟一下日照阴影",
+      "passed": true,
+      "latency_ms": 0.09,
+      "actual_status": "EXECUTE",
+      "actual_tools": [
+        "simulate_sunlight"
+      ],
+      "actual_args": {
+        "hour": 14.0,
+        "season": "winter",
+        "show_shadows": true
+      },
+      "override_chip_count": 3,
+      "rejected_reason": null
+    },
+    {
+      "id": "E26",
+      "category": "typology_sunlight_score",
+      "prompt": "评估 CHJ-02 的综合空间评分与开发经济可行性",
+      "passed": true,
+      "latency_ms": 0.11,
+      "actual_status": "EXECUTE",
+      "actual_tools": [
+        "spatial_score"
+      ],
+      "actual_args": {
+        "parcel_id": "CHJ-02"
+      },
       "override_chip_count": 0,
       "rejected_reason": null
     }

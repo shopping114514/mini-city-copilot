@@ -2,6 +2,24 @@
 
 All notable changes, live E2E test results, and real-world bug fixes for **Mini-City Copilot** are documented in this file.
 
+## [v1.2.0] - 2026-12-31
+
+### Added (Benchmarked Against Autodesk Forma, Giraffe, Digital Blue Foam, Delve & Felt)
+- **4 Parametric Architectural Typologies + Live Sliders (`frontend/js/spatial.js`, `app.js`)**: Upgraded massing generation from simple twin blocks to 4 real urban typologies — `podium_tower` (commercial podium + setback twin towers), `courtyard` (4-wing courtyard enclosure), `slab_rows` (solar-oriented parallel slabs), and `perimeter_block` — with live in-panel typology selector and FAR slider updating 3D geometry and feasibility metrics in real time.
+- **Shanghai 31.17°N Solar Azimuth & Real-Time Ground Shadow Projection**: Added `simulate_sunlight` tool and floating solar toolbar (`冬至 / 春分 / 夏至`, `08:00–17:00`) projecting deterministic convex-hull ground shadow polygons across buildings and syncing MapLibre 3D viewport lighting.
+- **Real-Time Development Feasibility & 4D Spatial Scoring (`spatial_score`)**: Added Giraffe/Delve-style live NLA (net lettable area), parking space requirements, estimated CapEx & GDV (亿元), and a 0–100 four-dimensional score strip (Zoning Compliance, Daylight Access, TOD Transit Accessibility, Economic Return).
+- **Floating Pro GIS Toolbar & Land-Use Breakdown Chart**: Added interactive two-point Turf.js distance measurement with walking-time readout, 3D/2D pitch toggle, and a live stacked land-use area proportion bar synchronized with active filters.
+- **Expanded Tool Whitelist & Eval Suite (6 → 8 Tools, 20 → 26 Cases)**: Added `simulate_sunlight` and `spatial_score` tools plus 6 new evaluation cases (`E21`–`E26`).
+
+### Fixed (Caught During 26-Case Eval Regression)
+- **Typology A/B Ordering (`E21`)**: Fixed `_extract_typologies` to sort matched typologies by appearance position in the user's prompt rather than dictionary order.
+- **Buffer Keyword Collision (`E22`)**: Excluded `"周边街区"` / `"周边式"` before checking buffer keywords so perimeter-block massing prompts do not falsely trigger `buffer_query`.
+
+### Verified
+- `python evals/run_eval.py offline`: **26/26 (100.0%)** passed (avg latency 0.39 ms).
+- `pytest -v`: **4/4** passed.
+- Playwright + Chrome 1440×900 interactive E2E (`CHJ-02 围合庭院 vs 裙房双塔` + `冬至 15:00 日照阴影`): **0 console/page errors**, updated `docs/preview_3d_workspace.png`.
+
 ## [v1.1.0] - 2026-12-31
 
 ### Changed (UI Design Workflow Refactor)

@@ -39,7 +39,7 @@ def test_redline_mutation_is_rejected():
     assert body["tool_calls"] == []
 
 
-def test_all_20_eval_cases_pass():
+def test_all_26_eval_cases_pass():
     rep = run_eval("offline")
-    assert rep["passed_cases"] == 20
+    assert rep["passed_cases"] == 26
     assert rep["pass_rate_pct"] == 100.0

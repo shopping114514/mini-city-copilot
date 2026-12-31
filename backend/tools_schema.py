@@ -1,11 +1,12 @@
 """
-Canonical Tool Schema & API Models for Mini-City Copilot.
-Six deterministic spatial tools executed client-side via Turf.js & MapLibre GL (see ADR-0001).
+Canonical Tool Schema & API Models for Mini-City Copilot v1.2.
+Eight deterministic spatial tools executed client-side via Turf.js & MapLibre GL (ADR-0001).
 """
 
 from typing import Any, Literal
 from pydantic import BaseModel, Field
 
+TYPOLOGIES = ["podium_tower", "courtyard", "slab_rows", "perimeter_block"]
 
 SPATIAL_TOOLS_OPENAI_SCHEMA: list[dict[str, Any]] = [
     {
@@ -16,19 +17,9 @@ SPATIAL_TOOLS_OPENAI_SCHEMA: list[dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "land_use": {
-                        "type": "string",
-                        "enum": ["商业", "住宅", "商住混合", "科研办公", "公园绿地"],
-                        "description": "Target land use category.",
-                    },
-                    "min_area_sqm": {
-                        "type": "number",
-                        "description": "Minimum site area in square meters.",
-                    },
-                    "min_max_far": {
-                        "type": "number",
-                        "description": "Minimum allowable Max FAR.",
-                    },
+                    "land_use": {"type": "string", "enum": ["商业", "住宅", "商住混合", "科研办公", "公园绿地"]},
+                    "min_area_sqm": {"type": "number"},
+                    "min_max_far": {"type": "number"},
                 },
             },
         },
@@ -41,24 +32,10 @@ SPATIAL_TOOLS_OPENAI_SCHEMA: list[dict[str, Any]] = [
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "anchor_type": {
-                        "type": "string",
-                        "enum": ["transit_node", "green_space"],
-                        "default": "transit_node",
-                    },
-                    "anchor_name": {
-                        "type": "string",
-                        "description": "Optional specific station or park name.",
-                    },
-                    "radius_m": {
-                        "type": "number",
-                        "default": 500,
-                        "description": "Buffer radius in meters (default 500m per ADR-0002).",
-                    },
-                    "land_use": {
-                        "type": "string",
-                        "enum": ["商业", "住宅", "商住混合", "科研办公", "公园绿地"],
-                    },
+                    "anchor_type": {"type": "string", "enum": ["transit_node", "green_space"], "default": "transit_node"},
+                    "anchor_name": {"type": "string"},
+                    "radius_m": {"type": "number", "default": 500},
+                    "land_use": {"type": "string", "enum": ["商业", "住宅", "商住混合", "科研办公", "公园绿地"]},
                     "min_area_sqm": {"type": "number"},
                 },
                 "required": ["anchor_type", "radius_m"],
@@ -82,6 +59,7 @@ SPATIAL_TOOLS_OPENAI_SCHEMA: list[dict[str, Any]] = [
                             "green_space",
                             "transit_node",
                             "massing_proposal",
+                            "sun_shadow",
                         ],
                     },
                     "visible": {"type": "boolean"},
@@ -95,29 +73,45 @@ SPATIAL_TOOLS_OPENAI_SCHEMA: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "generate_massing",
-            "description": "Generate two comparative 3D Massing Proposals (Proposal A & Proposal B) on a parcel without mutating the underlying Parcel.",
+            "description": "Generate two comparative 3D architectural Massing Proposals (A & B) with typologies (podium_tower, courtyard, slab_rows, perimeter_block), setback, daylight & financial feasibility metrics.",
             "parameters": {
                 "type": "object",
                 "properties": {
-                    "parcel_id": {
-                        "type": "string",
-                        "description": "Target parcel ID (e.g., CHJ-02). If omitted, uses active/largest filtered parcel.",
-                    },
-                    "far_a": {
-                        "type": "number",
-                        "default": 1.5,
-                        "description": "Target FAR for Proposal A (low-density).",
-                    },
-                    "far_b": {
-                        "type": "number",
-                        "default": 2.8,
-                        "description": "Target FAR for Proposal B (high-density).",
-                    },
-                    "active_scheme": {
-                        "type": "string",
-                        "enum": ["A", "B"],
-                        "default": "B",
-                    },
+                    "parcel_id": {"type": "string"},
+                    "far_a": {"type": "number", "default": 1.5},
+                    "far_b": {"type": "number", "default": 2.8},
+                    "typology_a": {"type": "string", "enum": TYPOLOGIES, "default": "courtyard"},
+                    "typology_b": {"type": "string", "enum": TYPOLOGIES, "default": "podium_tower"},
+                    "setback_m": {"type": "number", "default": 8},
+                    "active_scheme": {"type": "string", "enum": ["A", "B"], "default": "B"},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "simulate_sunlight",
+            "description": "Simulate solar azimuth/altitude and real-time ground shadow projection for Shanghai Xuhui (31.17N) at a given hour and solstice/equinox season.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "hour": {"type": "number", "minimum": 7, "maximum": 18, "default": 14},
+                    "season": {"type": "string", "enum": ["winter", "equinox", "summer"], "default": "winter"},
+                    "show_shadows": {"type": "boolean", "default": True},
+                },
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "spatial_score",
+            "description": "Evaluate a parcel or active massing proposal across 4 dimensions: zoning compliance, daylight access, TOD transit accessibility, and economic feasibility (NLA, parking, cost/value).",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "parcel_id": {"type": "string"},
                 },
             },
         },
@@ -134,12 +128,10 @@ SPATIAL_TOOLS_OPENAI_SCHEMA: list[dict[str, Any]] = [
         "type": "function",
         "function": {
             "name": "export_brief",
-            "description": "Export a structured spatial analysis and proposal comparison brief for the current map state.",
+            "description": "Export a structured spatial analysis, feasibility, and proposal comparison brief.",
             "parameters": {
                 "type": "object",
-                "properties": {
-                    "format": {"type": "string", "enum": ["markdown"], "default": "markdown"}
-                },
+                "properties": {"format": {"type": "string", "enum": ["markdown"], "default": "markdown"}},
             },
         },
     },
@@ -152,6 +144,8 @@ class ToolCall(BaseModel):
         "buffer_query",
         "toggle_layer",
         "generate_massing",
+        "simulate_sunlight",
+        "spatial_score",
         "undo_action",
         "export_brief",
     ]

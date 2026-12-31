@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini-City Copilot · AI 城市空间工作区（上海徐汇漕河泾）</title>
+  <title>Mini-City Copilot v1.2 · AI 城市空间设计工作台（上海徐汇漕河泾）</title>
   <link href="/static/vendor/maplibre-gl.css" rel="stylesheet" />
   <link href="/static/css/style.css" rel="stylesheet" />
 </head>
@@ -15,7 +15,7 @@
       </div>
       <div class="brand-copy">
         <h1>Mini-City Copilot</h1>
-        <span class="subtitle">上海徐汇漕河泾 · 虹梅路 1km² 三维空间工作区</span>
+        <span class="subtitle">上海徐汇漕河泾 · 虹梅路 1km² AI 空间设计、日照与可行性工作台</span>
       </div>
     </div>
 
@@ -30,7 +30,7 @@
         <span>撤销</span>
         <span id="undo-count" class="count-chip">0</span>
       </button>
-      <button id="btn-brief" class="btn" type="button" title="导出当前分析简报">
+      <button id="btn-brief" class="btn" type="button" title="导出当前分析与可行性简报">
         <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
         <span>导出简报</span>
       </button>
@@ -39,50 +39,27 @@
         <span>重置</span>
       </button>
       <button id="btn-theme" class="btn btn-icon" type="button" title="切换浅色 / 深色工作室主题" aria-label="切换主题">
-        <svg id="theme-icon" class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       </button>
     </div>
   </header>
 
   <main class="workspace">
-    <!-- Left Dock: Layers & Guided Prompts -->
-    <aside class="dock dock-left" aria-label="图层与演示控制">
+    <!-- Left Dock: Layers, Land-Use Analytics & Guided Prompts -->
+    <aside class="dock dock-left" aria-label="图层与空间分析控制">
       <section class="panel-section">
         <div class="section-head">
           <h2>图层控制</h2>
-          <span class="muted-meta">6 组矢量</span>
+          <span class="muted-meta">7 组图层</span>
         </div>
         <div class="layer-list" id="layer-list">
-          <label class="layer-item">
-            <input type="checkbox" data-layer="massing_proposal" checked />
-            <span class="layer-name">生成体块方案 (3D)</span>
-            <i class="swatch swatch-massing" aria-hidden="true"></i>
-          </label>
-          <label class="layer-item">
-            <input type="checkbox" data-layer="parcel" checked />
-            <span class="layer-name">规划地块红线 (24)</span>
-            <i class="swatch swatch-parcel" aria-hidden="true"></i>
-          </label>
-          <label class="layer-item">
-            <input type="checkbox" data-layer="existing_building" checked />
-            <span class="layer-name">OSM 现状建筑 (3D)</span>
-            <i class="swatch swatch-bldg" aria-hidden="true"></i>
-          </label>
-          <label class="layer-item">
-            <input type="checkbox" data-layer="transit_node" checked />
-            <span class="layer-name">轨交站点</span>
-            <i class="swatch swatch-metro" aria-hidden="true"></i>
-          </label>
-          <label class="layer-item">
-            <input type="checkbox" data-layer="green_space" checked />
-            <span class="layer-name">公园绿地</span>
-            <i class="swatch swatch-green" aria-hidden="true"></i>
-          </label>
-          <label class="layer-item">
-            <input type="checkbox" data-layer="road" checked />
-            <span class="layer-name">OSM 路网</span>
-            <i class="swatch swatch-road" aria-hidden="true"></i>
-          </label>
+          <label class="layer-item"><input type="checkbox" data-layer="massing_proposal" checked /><span class="layer-name">生成体块方案 (3D)</span><i class="swatch swatch-massing"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="sun_shadow" checked /><span class="layer-name">日照阴影投影</span><i class="swatch swatch-shadow"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="parcel" checked /><span class="layer-name">规划地块红线 (24)</span><i class="swatch swatch-parcel"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="existing_building" checked /><span class="layer-name">OSM 现状建筑 (3D)</span><i class="swatch swatch-bldg"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="transit_node" checked /><span class="layer-name">轨交站点</span><i class="swatch swatch-metro"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="green_space" checked /><span class="layer-name">公园绿地</span><i class="swatch swatch-green"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="road" checked /><span class="layer-name">OSM 路网</span><i class="swatch swatch-road"></i></label>
         </div>
 
         <div class="slider-row">
@@ -94,8 +71,10 @@
 
       <section class="panel-section">
         <div class="section-head">
-          <h2>用地性质图例</h2>
+          <h2>片区用地面积占比</h2>
+          <span id="area-total-meta" class="muted-meta tabular">-- 万㎡</span>
         </div>
+        <div id="landuse-bar" class="stacked-bar" aria-label="用地比例条"></div>
         <div class="legend-grid">
           <span class="legend-item"><i class="dot" style="background:#d97706"></i>商业</span>
           <span class="legend-item"><i class="dot" style="background:#2563eb"></i>科研办公</span>
@@ -110,19 +89,19 @@
           <h2>快捷测试场景</h2>
         </div>
         <div class="quick-prompts">
+          <button class="prompt-btn" type="button" data-prompt="给 CHJ-02 生成围合庭院和裙房双塔对比方案，容积率 1.6 和 3.0">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+            <span>CHJ-02 围合庭院 vs 裙房双塔</span>
+          </button>
+          <button class="prompt-btn" type="button" data-prompt="模拟冬至下午 3 点的日照阴影">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <span>模拟上海冬至 15:00 日照阴影</span>
+          </button>
           <button class="prompt-btn" type="button" data-prompt="找地铁附近的商业地块">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
             <span>地铁附近商业地（透明缺省 500m）</span>
           </button>
-          <button class="prompt-btn" type="button" data-prompt="找出面积大于 9000㎡ 的科研办公地块">
-            <svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-            <span>面积 &gt;9000㎡ 科研办公地块</span>
-          </button>
-          <button class="prompt-btn" type="button" data-prompt="给 CHJ-02 生成容积率 1.5 和 2.8 的建筑体块对比方案">
-            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-            <span>CHJ-02 生成 A/B 3D 方案对比</span>
-          </button>
-          <button class="prompt-btn" type="button" data-prompt="给 CHJ-06 生成容积率 1.6 和 3.5 的体块方案并检查控高合规">
+          <button class="prompt-btn" type="button" data-prompt="给 CHJ-06 生成行列板楼和周边街区体块方案，容积率 1.6 和 3.5">
             <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
             <span>CHJ-06 触发超控高 / 超容积率预警</span>
           </button>
@@ -132,39 +111,65 @@
           </button>
         </div>
       </section>
-
-      <section class="panel-section footnote">
-        <p>建筑轮廓、路网、绿地与轨交来自 OpenStreetMap 公开快照；地块控高与容积率为教学演示指标。空间缓冲与 FAR/BCR 全部由前端 Turf.js 确定性计算。</p>
-      </section>
     </aside>
 
-    <!-- Center: 3D MapLibre Canvas -->
+    <!-- Center: 3D MapLibre Canvas + Floating GIS Toolbar & Solar Simulator -->
     <section class="map-stage" aria-label="三维地图画布">
       <div id="map"></div>
+
+      <!-- Floating Pro GIS Toolbar (Felt / Forma style) -->
+      <div class="map-toolbar" role="toolbar" aria-label="空间交互工具条">
+        <button id="tool-select" class="tool-btn active" type="button" title="点选地块查看控规与可行性">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+          <span>选择</span>
+        </button>
+        <button id="tool-measure" class="tool-btn" type="button" title="在地图上点击两点测量真实距离">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/></svg>
+          <span>测距</span>
+        </button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <button id="tool-pitch" class="tool-btn" type="button" title="切换 3D 透视 / 2D 顶视">
+          <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/></svg>
+          <span id="pitch-label">3D</span>
+        </button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <div class="sun-bar">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>
+          <select id="sun-season" aria-label="节气">
+            <option value="winter">冬至</option>
+            <option value="equinox">春分</option>
+            <option value="summer">夏至</option>
+          </select>
+          <input id="sun-hour" type="range" min="8" max="17" step="1" value="14" aria-label="日照时刻" />
+          <span id="sun-readout" class="tabular">14:00</span>
+        </div>
+      </div>
+
       <div id="filter-hud" class="map-banner hidden" role="status"></div>
+      <div id="measure-hud" class="map-banner measure-banner hidden" role="status"></div>
       <div id="parcel-hud" class="parcel-inspector hidden"></div>
     </section>
 
-    <!-- Right Dock: AI Spatial Copilot & Scheme Comparison -->
-    <aside class="dock dock-right" aria-label="AI 空间助手">
+    <!-- Right Dock: Parametric Feasibility Studio & AI Spatial Copilot -->
+    <aside class="dock dock-right" aria-label="方案可行性与 AI 空间助手">
       <div id="comparison-card" class="comparison-pane hidden"></div>
 
       <div class="chat-header">
         <div class="chat-title-wrap">
           <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>AI 空间助手</span>
+          <span>AI 空间助手（8 工具）</span>
         </div>
         <span class="engine-pill" id="engine-badge">双轨路由</span>
       </div>
 
       <div id="chat-log" class="chat-log">
         <div class="msg msg-assistant">
-          <div class="msg-text">你好，我是 <strong>Mini-City Copilot</strong>。你可以直接输入自然语言筛选地块、做地铁缓冲区分析、切换图层、生成 3D 体块 A/B 对比方案，或点击地图上的任意地块查看控规指标。</div>
+          <div class="msg-text">你好，我是 <strong>Mini-City Copilot v1.2</strong>。支持自然语言筛选地块、4 种建筑类型学 3D 生成、上海 31.17°N 实时日照阴影模拟与开发经济可行性测算。点左上角任意快捷场景或拖动上方日照滑块即可体验。</div>
         </div>
       </div>
 
       <form id="chat-form" class="chat-input-bar">
-        <input id="chat-input" type="text" placeholder="输入空间指令，例如：找地铁附近的商业地块..." autocomplete="off" aria-label="输入空间指令" />
+        <input id="chat-input" type="text" placeholder="试试：模拟冬至下午 3 点日照，或生成裙房双塔方案..." autocomplete="off" aria-label="输入空间指令" />
         <button type="submit" class="btn btn-primary">
           <span>发送</span>
           <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
@@ -177,7 +182,7 @@
   <div id="brief-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="brief-modal-title">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="brief-modal-title">城市空间分析与方案对比简报（Markdown）</h3>
+        <h3 id="brief-modal-title">城市空间分析与可行性简报（Markdown）</h3>
         <button id="btn-close-modal" class="btn btn-icon" type="button" aria-label="关闭弹窗">
           <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
@@ -190,7 +195,6 @@
     </div>
   </div>
 
-  <!-- Sonner-style Toast Region -->
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <script src="/static/vendor/maplibre-gl.js"></script>
