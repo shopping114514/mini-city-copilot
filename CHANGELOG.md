@@ -2,6 +2,17 @@
 
 All notable changes, live E2E test results, and real-world bug fixes for **Mini-City Copilot** are documented in this file.
 
+## [v1.1.0] - 2026-12-31
+
+### Changed (UI Design Workflow Refactor)
+- **Pure Neutral Architectural Studio Theme + Dark Toggle**: Replaced generic dark-slate neon styling with a crisp architectural studio light palette (`#fafafa` / `#ffffff` / `#18181b`) and a one-click Light/Dark toggle that synchronizes the MapLibre 3D basemap palette.
+- **Unified Lucide Inline SVG Iconography**: Removed all Unicode emojis across buttons, quick prompts, and alerts; replaced with consistent 1.65px stroke SVG icons.
+- **Emil Design Eng Motion & Sonner Toasts**: Eliminated `transition: all`; standardized explicit-property transitions (`cubic-bezier(0.23, 1, 0.32, 1)`, `140ms/220ms`), tactile `:active` press scale, `prefers-reduced-motion` support, and Sonner-style toast notifications for Undo/Brief/Reset/Theme actions.
+- **Flat A/B Comparison Ledger & Frame-0 Map Rendering**: Refactored the Massing Proposal comparison panel from nested cards into a flat tabular-numerals ledger table with segmented A/B tabs, and moved all 8 GeoJSON sources & 11 layers into the initial MapLibre `style` object for instant first-frame 3D rendering.
+
+### Verified
+- Verified end-to-end interactive click workflow (`CHJ-02` A/B 3D massing generation) via Playwright + Chrome at 1440×900 (`docs/preview_3d_workspace.png`).
+
 ## [v1.0.0] - 2026-12-31
 
 ### Added
