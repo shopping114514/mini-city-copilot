@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-City Copilot · AI 城市空间工作区（上海徐汇漕河泾）</title>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="/static/css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Mini-City Copilot</h1>
+        <span class="subtitle">上海徐汇漕河泾 · 虹梅路 1km² AI 原生三维空间工作区</span>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="dataset-badge" class="pill pill-info">加载真实 OSM 街区数据中...</span>
+      <button id="btn-undo" class="btn btn-ghost" disabled title="撤销上一步地图操作">↶ 撤销 (<span id="undo-count">0</span>)</button>
+      <button id="btn-brief" class="btn btn-ghost" title="导出当前分析简报">📄 导出简报</button>
+      <button id="btn-reset" class="btn btn-ghost" title="重置视角与筛选">⟲ 重置视图</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Dock: Layers & Quick Prompts -->
+    <aside class="dock dock-left">
+      <section class="panel-block">
+        <div class="panel-title">图层管理</div>
+        <div class="layer-list" id="layer-list">
+          <label class="layer-item"><input type="checkbox" data-layer="massing_proposal" checked /><span>生成体块方案 (3D)</span><i class="swatch swatch-massing"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="parcel" checked /><span>规划地块红线 (24)</span><i class="swatch swatch-parcel"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="existing_building" checked /><span>OSM 现状建筑 (3D)</span><i class="swatch swatch-bldg"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="transit_node" checked /><span>轨交站点</span><i class="swatch swatch-metro"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="green_space" checked /><span>公园绿地</span><i class="swatch swatch-green"></i></label>
+          <label class="layer-item"><input type="checkbox" data-layer="road" checked /><span>OSM 路网</span><i class="swatch swatch-road"></i></label>
+        </div>
+        <div class="slider-row">
+          <span>地块透明度</span>
+          <input id="parcel-opacity" type="range" min="15" max="95" value="55" />
+          <span id="parcel-opacity-val">55%</span>
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <div class="panel-title">用地性质图例</div>
+        <div class="legend-grid">
+          <span><i class="dot" style="background:#f59e0b"></i>商业</span>
+          <span><i class="dot" style="background:#3b82f6"></i>科研办公</span>
+          <span><i class="dot" style="background:#ec4899"></i>商住混合</span>
+          <span><i class="dot" style="background:#a855f7"></i>住宅</span>
+          <span><i class="dot" style="background:#10b981"></i>公园绿地</span>
+        </div>
+      </section>
+
+      <section class="panel-block">
+        <div class="panel-title">一键演示指令</div>
+        <div class="quick-prompts">
+          <button class="chip-btn" data-prompt="找地铁附近的商业地块">🚇 地铁附近商业地（透明缺省 500m）</button>
+          <button class="chip-btn" data-prompt="找出面积大于 9000㎡ 的科研办公地块">🏢 面积 &gt;9000㎡ 科研办公地块</button>
+          <button class="chip-btn" data-prompt="给 CHJ-02 生成容积率 1.5 和 2.8 的建筑体块对比方案">📐 CHJ-02 生成 A/B 3D 方案对比</button>
+          <button class="chip-btn" data-prompt="给 CHJ-06 生成容积率 1.6 和 3.5 的体块方案并检查控高合规">⚠️ CHJ-06 触发超控高/超容积率预警</button>
+          <button class="chip-btn" data-prompt="把 CHJ-02 的红线边界向外扩大一倍">🛡️ 测试红线修改越界拦截</button>
+        </div>
+      </section>
+
+      <section class="panel-block note-block">
+        <div class="panel-title">数据与边界声明</div>
+        <p>路网、现状建筑、绿地与轨交来自 OpenStreetMap 公开快照；地块规划控高与容积率为教学演示叠加指标。空间缓冲与指标全部由前端 Turf.js 确定性计算。</p>
+      </section>
+    </aside>
+
+    <!-- Center: 3D MapLibre Canvas -->
+    <section class="map-stage">
+      <div id="map"></div>
+      <div id="parcel-hud" class="map-hud hidden"></div>
+      <div id="filter-hud" class="filter-hud hidden"></div>
+    </section>
+
+    <!-- Right Dock: AI Copilot & Proposal Comparison -->
+    <aside class="dock dock-right">
+      <div id="comparison-card" class="comparison-card hidden"></div>
+
+      <div class="chat-header">
+        <span>AI 空间助手（Tool Calling）</span>
+        <span class="pill pill-muted" id="engine-badge">双轨自动</span>
+      </div>
+      <div id="chat-log" class="chat-log">
+        <div class="msg msg-assistant">
+          <div class="msg-text">你好！我是 <b>Mini-City Copilot</b>。你可以直接用自然语言筛选地块、做地铁缓冲区分析、切换图层、生成 3D 建筑体块 A/B 对比方案，或点击地图上的任意地块查看控规指标。</div>
+        </div>
+      </div>
+
+      <form id="chat-form" class="chat-input-bar">
+        <input id="chat-input" type="text" placeholder="试试：找地铁附近的商业地块，或给 CHJ-02 生成方案..." autocomplete="off" />
+        <button type="submit" class="btn btn-primary">发送</button>
+      </form>
+    </aside>
+  </main>
+
+  <!-- Brief Export Modal -->
+  <div id="brief-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>城市空间分析与方案对比简报（Markdown）</h3>
+        <button id="btn-close-modal" class="btn btn-ghost">✕</button>
+      </div>
+      <textarea id="brief-text" readonly></textarea>
+      <div class="modal-actions">
+        <button id="btn-copy-brief" class="btn btn-primary">复制 Markdown</button>
+        <button id="btn-download-brief" class="btn btn-ghost">下载 .md 文件</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/@turf/turf@7.1.0/turf.min.js"></script>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

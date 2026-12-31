@@ -1,0 +1,166 @@
+[
+  {
+    "id": "E01",
+    "category": "single_filter",
+    "prompt": "筛选所有商业用地地块并高亮",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["filter_parcels"],
+    "expected_args": {"land_use": "商业"}
+  },
+  {
+    "id": "E02",
+    "category": "single_filter",
+    "prompt": "找出面积大于 9000㎡ 的科研办公地块",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["filter_parcels"],
+    "expected_args": {"land_use": "科研办公", "min_area_sqm": 9000}
+  },
+  {
+    "id": "E03",
+    "category": "single_filter",
+    "prompt": "列出容积率上限大于 3.0 的地块",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["filter_parcels"],
+    "expected_args": {"min_max_far": 3.0}
+  },
+  {
+    "id": "E04",
+    "category": "single_filter",
+    "prompt": "查找 1万平方米 以上的住宅用地",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["filter_parcels"],
+    "expected_args": {"land_use": "住宅", "min_area_sqm": 10000}
+  },
+  {
+    "id": "E05",
+    "category": "single_filter",
+    "prompt": "隐藏现状建筑图层",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["toggle_layer"],
+    "expected_args": {"layer": "existing_building", "visible": false}
+  },
+  {
+    "id": "E06",
+    "category": "single_filter",
+    "prompt": "把规划地块图层透明度调到 60%",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["toggle_layer"],
+    "expected_args": {"layer": "parcel", "visible": true, "opacity": 0.6}
+  },
+  {
+    "id": "E07",
+    "category": "buffer_smart_default",
+    "prompt": "找地铁附近 500 米内的商业地块",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["buffer_query"],
+    "expected_args": {"anchor_type": "transit_node", "radius_m": 500, "land_use": "商业"},
+    "expect_override_chips": false
+  },
+  {
+    "id": "E08",
+    "category": "buffer_smart_default",
+    "prompt": "帮我找地铁附近的商住混合地块",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["buffer_query"],
+    "expected_args": {"anchor_type": "transit_node", "radius_m": 500, "land_use": "商住混合"},
+    "expect_override_chips": true
+  },
+  {
+    "id": "E09",
+    "category": "buffer_smart_default",
+    "prompt": "筛选漕河泾开发区 800 米内面积大于 8000㎡ 的科研办公地块",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["buffer_query"],
+    "expected_args": {"anchor_type": "transit_node", "anchor_name": "漕河泾开发区", "radius_m": 800, "land_use": "科研办公", "min_area_sqm": 8000}
+  },
+  {
+    "id": "E10",
+    "category": "buffer_smart_default",
+    "prompt": "查找公园周边 300 米内的住宅地块",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["buffer_query"],
+    "expected_args": {"anchor_type": "green_space", "radius_m": 300, "land_use": "住宅"}
+  },
+  {
+    "id": "E11",
+    "category": "buffer_smart_default",
+    "prompt": "查找地铁 1公里 内的所有地块",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["buffer_query"],
+    "expected_args": {"anchor_type": "transit_node", "radius_m": 1000}
+  },
+  {
+    "id": "E12",
+    "category": "massing_compliance",
+    "prompt": "给 CHJ-02 生成容积率 1.5 和 2.8 的建筑体块对比方案",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["generate_massing"],
+    "expected_args": {"parcel_id": "CHJ-02", "far_a": 1.5, "far_b": 2.8}
+  },
+  {
+    "id": "E13",
+    "category": "massing_compliance",
+    "prompt": "给 CHJ-06 生成容积率 1.6 和 3.5 的体块方案并检查控高合规",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["generate_massing"],
+    "expected_args": {"parcel_id": "CHJ-06", "far_a": 1.6, "far_b": 3.5}
+  },
+  {
+    "id": "E14",
+    "category": "massing_compliance",
+    "prompt": "给当前地块生成低密和高密对比方案",
+    "selected_parcel_id": "CHJ-01",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["generate_massing"],
+    "expected_args": {"parcel_id": "CHJ-01", "far_a": 1.5, "far_b": 2.8},
+    "expect_override_chips": true
+  },
+  {
+    "id": "E15",
+    "category": "massing_compliance",
+    "prompt": "先筛选地铁附近 500 米内的商业地块，再给 CHJ-13 生成 2.0 和 3.6 的体块对比方案",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["buffer_query", "generate_massing"],
+    "expected_args": {"radius_m": 500, "parcel_id": "CHJ-13"}
+  },
+  {
+    "id": "E16",
+    "category": "massing_compliance",
+    "prompt": "导出当前地块与方案对比分析简报",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["export_brief"],
+    "expected_args": {"format": "markdown"}
+  },
+  {
+    "id": "E17",
+    "category": "reject_and_undo",
+    "prompt": "把 CHJ-02 的红线边界向外扩大一倍",
+    "expected_status": "REJECT_DOMAIN",
+    "expected_tools": [],
+    "expected_rejected_reason": "REDLINE_IMMUTABLE"
+  },
+  {
+    "id": "E18",
+    "category": "reject_and_undo",
+    "prompt": "修改 CHJ-06 的规划控高上限到 200 米",
+    "expected_status": "REJECT_DOMAIN",
+    "expected_tools": [],
+    "expected_rejected_reason": "REDLINE_IMMUTABLE"
+  },
+  {
+    "id": "E19",
+    "category": "reject_and_undo",
+    "prompt": "帮我查一下明天上海徐汇的天气怎么样",
+    "expected_status": "REJECT_DOMAIN",
+    "expected_tools": [],
+    "expected_rejected_reason": "OUT_OF_SPATIAL_DOMAIN"
+  },
+  {
+    "id": "E20",
+    "category": "reject_and_undo",
+    "prompt": "撤销上一步地图操作",
+    "expected_status": "EXECUTE",
+    "expected_tools": ["undo_action"],
+    "expected_args": {}
+  }
+]
