@@ -2,6 +2,10 @@
 
 面向“自然语言 + GIS + 三维可视化 + 生成式方案对比”场景的端到端产品与工程原型，以 **上海徐汇漕河泾 / 虹梅路 1km × 1km** 真实 OpenStreetMap 街区为底图底座。
 
+![Mini-City Copilot 3D Workspace Preview](docs/preview_3d_workspace.png)
+
+> 完整实测记录与线上问题修复见 [CHANGELOG.md](CHANGELOG.md)（已内置本地化 MapLibre/Turf 静态资源并修复 Windows `.js` MIME 兼容，支持 100% 离线秒开）。
+
 ## 核心亮点
 
 - **真实 OSM 街区 + 教学控规分层（`GLOSSARY.md`）**：严格分离「不可变规划地块红线（24 个）」「只读 OSM 现状建筑（189 栋 3D 拉伸）」「非破坏性 3D 生成体块方案（A/B 对比，可随时撤销）」。
