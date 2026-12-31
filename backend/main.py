@@ -4,11 +4,16 @@ Serves both the REST API (/api/dataset, /api/chat, /api/eval/summary) and the 3D
 """
 
 import json
+import mimetypes
 import pathlib
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+
+# Fix Windows registry MIME type override where .js may be served as text/plain
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 from backend.llm_router import route_with_llm_or_fallback
 from backend.tools_schema import ChatRequest, ChatResponse

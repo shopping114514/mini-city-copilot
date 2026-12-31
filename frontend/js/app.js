@@ -359,8 +359,10 @@ async function init() {
     zoom: 15.35,
     pitch: 52,
     bearing: -18,
+    preserveDrawingBuffer: true,
     style: {
       version: 8,
+      light: { anchor: "viewport", color: "#ffffff", intensity: 0.45, position: [1.5, 180, 45] },
       sources: {},
       layers: [
         {
